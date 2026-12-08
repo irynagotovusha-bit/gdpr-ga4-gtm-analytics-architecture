@@ -53,4 +53,4 @@ Analyzing 3.5 months of post-implementation data surfaced four concrete conversi
 * `/templates/tracking-plan.csv` – Sample GA4 event schema and trigger logic.
 
 ## 4. Team & Collaboration
-Developed collaboratively end-to-end by Aleksandra Dzudovic Sandskär, Ayhan Kilicasan, and Iryna Gotovusha. I contributed across all phases of the project—from GTM/GA4 architecture, Consent Mode v2, and PII filtering to Looker Studio reporting and the post-launch CRO analysis.
+Developed collaboratively end-to-end by Iryna Gotovusha and  2 colleagues . I contributed across all phases of the project—from GTM/GA4 architecture, Consent Mode v2, and PII filtering to Looker Studio reporting and the post-launch CRO analysis.
