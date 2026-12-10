@@ -1,0 +1,8 @@
+event_name,what_it_means,gtm_trigger,parameters,goal,key_event
+calendly_view,Visitor opens the booking calendar,Custom Event: calendly.event_type_viewed (listener for the Calendly iframe's postMessage),page_location,Consultation booking,no
+calendly_time_selected,Visitor picks a day and a time,Custom Event: calendly.date_and_time_selected,page_location,Consultation booking,no
+calendly_booked,Booking is confirmed,Custom Event: calendly.event_scheduled,page_location,Consultation booking,yes
+contact_email_click,Click on an email link,Click - Just Links where Click URL starts with mailto:,link_url; device_category,Contact,yes
+contact_phone_click,Click on a phone link,Click - Just Links where Click URL starts with tel:,link_url; device_category,Contact,yes
+login_attempt,Click on the login button,Click - All Elements on the login button,page_location,Student login,no
+login_success,Student lands on the course platform after logging in,Page View where Page Path matches the platform start page,page_location,Student login,yes
