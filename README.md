@@ -1,56 +1,54 @@
-# Privacy-First GA4 & GTM Implementation + CRO Funnel Audit
+# GA4 and GTM with consent and PII filtering, plus a funnel audit
 
-A GDPR-compliant web analytics framework built from scratch using **Google Tag Manager**, **Google Analytics 4**, **Silktide (Consent Mode v2)**, **Stape (Server-Side prep)**, and **Looker Studio**, followed by a 3.5-month behavioral conversion audit.
+This is our thesis project from the Digital Analytics programme at IHM Business School (spring 2026). Three of us rebuilt the web tracking for a Swedish adult education provider, then used the new data to find out where visitors got stuck. The project was graded VG.
 
-> **Context:** Capstone project at IHM Business School (Spring 2026) developed in a 3-person team for a Swedish adult education provider. Graded **VG (Pass with Distinction)**. Client identifiers have been anonymized.
+The client isn't named here. The script and templates in this repo are cleaned-up versions written for sharing, not exports from the client's accounts.
 
----
+## The starting point
 
-## 1. Architecture Overview
+Analytics tags on the site fired before visitors had made a consent choice. The reports also couldn't answer the three things the school actually wanted to know:
+
+1. How many people book a consultation through Calendly
+2. How many get in touch by phone or email
+3. Whether students manage to log in to the course platform
+
+## What we set up
+
+- **Consent.** A Silktide cookie banner connected to Google Consent Mode v2 in Google Tag Manager, so tags wait for the visitor's choice.
+- **PII filter.** A Custom JavaScript variable in GTM that removes email addresses, phone numbers and Swedish personal identity numbers from the page URL before it reaches GA4. A cleaned version is in [`gtm-scripts/pii-scrubber.js`](gtm-scripts/pii-scrubber.js).
+- **Events for the three goals.** Calendly booking steps, clicks on phone and email links, and logins. A simplified tracking plan is in [`templates/tracking-plan.csv`](templates/tracking-plan.csv).
+- **Dashboard.** A Looker Studio report for the staff, who don't work in GA4 themselves.
+- **Server-side, prepared.** A server-side GTM container on Stape, so the school can move to server-side tagging later.
 
 ```text
-[User Browser]
-      │
-      ▼
-[Silktide CMP] ──(Consent Mode v2 Signals)──► [Google Tag Manager (Web)]
-                                                      │
-                                      ┌───────────────┴───────────────┐
-                                      ▼                               ▼
-                            [Custom JS PII Regex]            [Stape sGTM Container]
-                        (Strips SSN, Email, Phone)             (First-Party Prep)
-                                      │
-                                      ▼
-                            [Google Analytics 4]
-                                      │
-                                      ▼
-                            [Looker Studio Dashboard]
+Visitor
+  │
+  ▼
+Silktide banner ── consent choice ──► Google Tag Manager (web)
+                                        • Consent Mode v2 decides which tags may fire
+                                        • PII filter cleans the page URL
+                                        │
+                                        ▼
+                                      GA4 ──► Looker Studio
 
+Stape server container: set up, ready for a later move to server-side tagging
 ```
 
-### Technical Highlights
-* **Consent Enforcement:** Configured Silktide CMP with Google Consent Mode v2 so analytics and marketing tags dynamically adjust behavior based on explicit user consent.
-* **Client-Side PII Redaction:** Built Custom JavaScript variables in GTM (`/gtm-scripts/pii-scrubber.js`) using regex to detect and redact Swedish personal identity numbers (*personnummer*), email addresses, and phone numbers from URLs and event parameters before ingestion into GA4.
-* **Business-Aligned Event Taxonomy:** Replaced generic pageview tracking with custom events mapped to three core KPIs: Calendly consultation funnel steps, direct contact clicks (`tel:` / `mailto:`), and student portal authentication flows.
-* **Server-Side Readiness:** Configured a Stape server-side GTM environment to prepare the stack for first-party data collection and improved data resilience.
+## What the data showed (1 February – 15 May 2026)
 
----
+| Area | What we saw | Why | What we suggested |
+| --- | --- | --- | --- |
+| Booking | 71% of Calendly events dropped off between choosing a day and choosing a time (23% of unique users) | Every booking went into one advisor's calendar, so free times ran out | Spread bookings across more advisors |
+| Email link | The "Maila mig" (email me) link didn't work on desktop, which is about half of all visitors | A bug on the site | Fix the link and keep tracking clicks to confirm it works |
+| Login | 61% of login attempts failed, and users ended up in a loop | The login redirect sent people back to the start | Have the platform's developers look at the redirect |
+| Campaigns | 31% of traffic showed up as Direct | Campaign links had no UTM tags | A shared UTM naming convention: [`templates/utm-guide.md`](templates/utm-guide.md) |
 
-## 2. Key CRO & Technical Findings (Feb – May 2026)
+None of these needed advanced analysis. They showed up as soon as the right events were tracked and someone looked at them step by step.
 
-Analyzing 3.5 months of post-implementation data surfaced four concrete conversion bottlenecks:
+## What's not in this repo
 
-| Area | Metric / Finding | Root Cause | Recommended Fix |
-| :--- | :--- | :--- | :--- |
-| **Consultation Booking** | **71% event drop-off** (23% unique users) between date and time selection | All Calendly bookings routed to a single advisor's calendar, causing slot exhaustion | Enable round-robin scheduling across multiple advisors |
-| **Desktop Contact CTA** | **~50% of traffic** affected by non-functional *"Maila mig"* link | Frontend click-handler bug on desktop viewports | Fix desktop CTA link behavior and verify via GTM click triggers |
-| **Student Portal Login** | **61% login failure rate** | Users getting trapped in authentication redirect loops | Audit session/token handling and clarify error states |
-| **Campaign Attribution** | **31% of traffic** classified as `Direct` | Paid/social campaigns launched without UTM parameters | Enforce standardized UTM taxonomy (`/templates/utm-builder-guide.md`) |
+The GTM container export, the GA4 property, the dashboard and the thesis itself. They contain the client's data and IDs.
 
----
+## Team
 
-## 3. Repository Contents
-* `/gtm-scripts/pii-scrubber.js` – Sanitized GTM Custom JavaScript variable for redacting PII.
-* `/templates/tracking-plan.csv` – Sample GA4 event schema and trigger logic.
-
-## 4. Team & Collaboration
-Developed collaboratively end-to-end by Iryna Gotovusha and  2 colleagues . I contributed across all phases of the project—from GTM/GA4 architecture, Consent Mode v2, and PII filtering to Looker Studio reporting and the post-launch CRO analysis.
+We were three in the team and all worked across the whole project: the tracking setup, consent, the PII filter, the dashboard and the analysis.
